@@ -1,6 +1,14 @@
+use cardputer_adv_keyboard::Keyboard;
 use mipidsi::{Builder, interface::SpiInterface, models::ST7789, options::{ColorInversion, Orientation, Rotation}};
 use embedded_hal_bus::spi::ExclusiveDevice;
-use esp_hal::{Blocking, delay::Delay, gpio::{Level, Output, OutputConfig}, spi::master::{Config, Spi}, time::Rate};
+use esp_hal::{
+    Blocking, 
+    delay::Delay, 
+    gpio::{Level, Output, OutputConfig}, 
+    i2c::master::{I2c, Config as I2cConfig}, 
+    spi::master::{Config, Spi}, 
+    time::Rate,
+};
 use embedded_hal_bus::spi::NoDelay;
 use alloc::boxed::Box;
 
@@ -18,9 +26,11 @@ pub type Lcd = mipidsi::Display<
     Output<'static>,
 >;
 
+pub type Kbd = Keyboard<I2c<'static, Blocking>>;
+
 pub struct Board {
     pub display: Lcd,
-    _backlight: Output<'static>,
+    pub keyboard: Kbd,
 }
 
 impl Board {
@@ -29,7 +39,9 @@ impl Board {
 
         esp_alloc::heap_allocator!(size: 64 * 1024);
 
-        let _backlight = Output::new(p.GPIO38, Level::High, OutputConfig::default());
+        // Initialize backlight to be kept forever
+        let _ = Output::new(p.GPIO38, Level::High, OutputConfig::default());
+
         let spi = Spi::new(p.SPI2, Config::default().with_frequency(Rate::from_mhz(40)))
             .unwrap()
             .with_sck(p.GPIO36)
@@ -52,6 +64,17 @@ impl Board {
             .init(&mut Delay::new())
             .unwrap();
 
-        Board { display, _backlight }
+        let i2c = I2c::new(p.I2C0, I2cConfig::default().with_frequency(Rate::from_khz(400)))
+            .unwrap()
+            .with_sda(p.GPIO8)
+            .with_scl(p.GPIO9);
+
+        let keyboard = Keyboard::new(i2c)
+            .expect("TCA8418 not responding");
+
+        Board { 
+            display,
+            keyboard,
+        }
     }
 }

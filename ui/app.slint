@@ -3,11 +3,25 @@ export component AppWindow inherits Window {
     height: 135px;
     background: black;
 
-    Text {
-        text: "Hello, world!";
-        font-size: 40px;
-        color: white;
-        horizontal-alignment: center;
-        vertical-alignment: center;
+    in property <string> last-key: "-";
+    in property <int> presses: 0;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 8px;
+
+        Text {
+            text: root.last-key;
+            font-size: 28px;
+            color: white;
+            horizontal-alignment: center;
+        }
+        
+        Text {
+            text: "presses: " + root.presses;
+            font-size: 14px;
+            color: #888;
+            horizontal-alignment: center;
+        }
     }
 }

@@ -3,7 +3,7 @@
 
 extern crate alloc;
 
-use xastcp::{board::Board, platform::Ui};
+use xastcp::{board::Board, input::Input, platform::Ui};
 use esp_hal::{
     delay::Delay,
     main,
@@ -15,15 +15,24 @@ slint::include_modules!();
 
 #[main]
 fn main() -> ! {
-    let mut board = Board::init();
+    let Board { mut display, keyboard } = Board::init();
     let mut ui = Ui::init();
+    let mut input = Input::new(keyboard);
 
     let app = AppWindow::new().unwrap();
     app.show().unwrap();
 
+    let mut presses = 0;
     let delay = Delay::new();
+    
     loop {
-        ui.render(&mut board.display);
+        for key in input.poll() {
+            presses += 1;
+            app.set_last_key(slint::format!("{key:?}"));
+            app.set_presses(presses);
+        }
+
+        ui.render(&mut display);
         if ui.is_idle() {
             delay.delay_millis(10);
         }

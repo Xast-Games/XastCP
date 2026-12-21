@@ -30,12 +30,10 @@ slint = { version = "1.19.1", default-features = false, features = [
 mipidsi           = "0.10.0"
 embedded-graphics = "0.8.2"
 embedded-hal-bus  = "0.3.0"
+cardputer-adv-keyboard = "0.2.6"
 
 [build-dependencies]
 slint-build = "1.19.1"
-
-[dev-dependencies]
-cardputer-adv-keyboard = "0.2.6"
 
 [profile.dev]
 opt-level = "s"
